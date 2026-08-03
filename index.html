@@ -74,7 +74,9 @@ nav.nav-hidden{opacity:0;transform:translateY(-100%);pointer-events:none;}
 .nav-btn{background:none;border:none;color:var(--text);font-family:'Inter',sans-serif;font-size:.87rem;padding:8px 14px;cursor:pointer;border-radius:8px;transition:all .2s;}
 .nav-btn:hover{color:var(--white);background:rgba(255,255,255,.06);}
 .dropdown{position:relative;}
-.drop-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:12px;padding:8px;min-width:225px;z-index:300;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.drop-menu{display:none;position:absolute;top:100%;left:0;padding-top:8px;background:transparent;min-width:225px;z-index:300;}
+.drop-menu-inner{background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:12px;padding:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.dropdown.open .drop-menu{display:block;}
 .dropdown:hover .drop-menu{display:block;}
 .drop-item{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);font-family:'Inter',sans-serif;font-size:.85rem;padding:10px 14px;cursor:pointer;border-radius:8px;transition:all .15s;}
 .drop-item:hover{background:var(--glow);color:var(--white);}
@@ -125,9 +127,15 @@ nav.nav-hidden{opacity:0;transform:translateY(-100%);pointer-events:none;}
 .vp-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
 .vp-tag{padding:6px 13px;border-radius:50px;border:1px solid var(--navy-border);font-size:.71rem;font-family:'Space Grotesk',sans-serif;font-weight:500;color:var(--muted);transition:all .3s;}
 .vp-tag.lit{border-color:var(--electric);color:var(--electric);background:rgba(0,168,255,.08);}
+.vp-footer{display:flex;align-items:center;justify-content:space-between;margin-top:22px;padding-top:18px;border-top:1px solid var(--navy-border);}
+.vp-footer-hint{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.vp-explore{background:none;border:none;font-family:'Space Grotesk',sans-serif;font-size:.85rem;font-weight:600;color:var(--electric);cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:6px 0;transition:all .2s;}
+.vp-explore:hover{color:var(--teal);}
+.vp-explore .vp-arr{transition:transform .25s ease;display:inline-block;}
+.vp-explore:hover .vp-arr{transform:translateX(4px);}
 
 /* ABOUT */
-.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start;}
 .vm-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:14px;padding:26px 32px;position:relative;overflow:hidden;margin-bottom:16px;}
 .vm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--electric),var(--teal));}
 .vm-t{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--electric);margin-bottom:10px;}
@@ -307,24 +315,24 @@ footer{background:var(--navy-mid);border-top:1px solid var(--navy-border);paddin
   </div>
   <div class="nav-links">
     <div class="dropdown">
-      <button class="nav-btn">Industries ▾</button>
-      <div class="drop-menu">
+      <button class="nav-btn" onclick="toggleDrop(this)">Industries ▾</button>
+      <div class="drop-menu"><div class="drop-menu-inner">
         <button class="drop-item" onclick="goPage('industry-financial')">🏦 Financial Services</button>
         <button class="drop-item" onclick="goPage('industry-education')">🎓 Education</button>
         <button class="drop-item" onclick="goPage('industry-healthcare')">🏥 Healthcare</button>
         <button class="drop-item" onclick="goPage('industry-ecommerce')">🛒 E-Commerce</button>
         <button class="drop-item" onclick="goPage('industry-retail')">🏪 Retail</button>
         <button class="drop-item" onclick="goPage('industry-manufacturing')">🏭 Manufacturing</button>
-      </div>
+      </div></div>
     </div>
     <div class="dropdown">
-      <button class="nav-btn">Services ▾</button>
-      <div class="drop-menu">
+      <button class="nav-btn" onclick="toggleDrop(this)">Services ▾</button>
+      <div class="drop-menu"><div class="drop-menu-inner">
         <button class="drop-item" onclick="goPage('service-cloud')">☁️ Cloud Computing</button>
         <button class="drop-item" onclick="goPage('service-ai')">🧠 AI Solutions</button>
         <button class="drop-item" onclick="goPage('service-digital')">⚡ Digital Transformation</button>
         <button class="drop-item" onclick="goPage('service-bi')">📊 Business Intelligence</button>
-      </div>
+      </div></div>
     </div>
     <button class="nav-btn" onclick="goHomeScroll('about-sec')">About</button>
     <button class="nav-btn" onclick="goHomeScroll('impact-sec')">Impact</button>
@@ -388,12 +396,16 @@ footer{background:var(--navy-mid);border-top:1px solid var(--navy-border);paddin
         </div>
         <div class="vp-metrics" id="vpMetrics"></div>
         <div class="vp-tags">
-          <span class="vp-tag lit" id="vt0">FinTech</span>
-          <span class="vp-tag" id="vt1">HealthTech</span>
-          <span class="vp-tag" id="vt2">EdTech</span>
-          <span class="vp-tag" id="vt3">E-Commerce</span>
-          <span class="vp-tag" id="vt4">Retail</span>
-          <span class="vp-tag" id="vt5">Manufacturing</span>
+          <span class="vp-tag lit" id="vt0" onclick="vpGoTo(0)" style="cursor:pointer;">FinTech</span>
+          <span class="vp-tag" id="vt1" onclick="vpGoTo(1)" style="cursor:pointer;">HealthTech</span>
+          <span class="vp-tag" id="vt2" onclick="vpGoTo(2)" style="cursor:pointer;">EdTech</span>
+          <span class="vp-tag" id="vt3" onclick="vpGoTo(3)" style="cursor:pointer;">E-Commerce</span>
+          <span class="vp-tag" id="vt4" onclick="vpGoTo(4)" style="cursor:pointer;">Retail</span>
+          <span class="vp-tag" id="vt5" onclick="vpGoTo(5)" style="cursor:pointer;">Manufacturing</span>
+        </div>
+        <div class="vp-footer">
+          <span class="vp-footer-hint">Deep dive</span>
+          <button class="vp-explore" id="vpExplore" onclick="goPage(VP_PAGE_KEYS[0])">Explore FinTech <span class="vp-arr">→</span></button>
         </div>
       </div>
     </div>
@@ -415,7 +427,7 @@ footer{background:var(--navy-mid);border-top:1px solid var(--navy-border);paddin
             <div class="pillar"><div class="p-icon">🌍</div><div class="p-title">Global Standards</div><div class="p-text">Enterprise-grade quality across 90+ markets.</div></div>
           </div>
         </div>
-        <div>
+        <div style="display:flex;flex-direction:column;justify-content:space-between;height:100%;">
           <div class="vm-card"><div class="vm-t">Vision</div><p>To be the global benchmark in transformative technology solutions — setting new standards in how businesses adopt, scale, and benefit from innovation.</p></div>
           <div class="vm-card"><div class="vm-t">Mission</div><p>To innovate and deliver impactful solutions that address real-world problems with sustainable and scalable technology, creating lasting value for businesses and communities alike.</p></div>
           <div class="vm-card"><div class="vm-t">Promise</div><p>Every engagement delivers measurable outcomes — revenue growth, cost efficiency, and operational excellence backed by data.</p></div>
@@ -434,7 +446,7 @@ footer{background:var(--navy-mid);border-top:1px solid var(--navy-border);paddin
         <div class="pg-card" onclick="goPage('industry-financial')"><span class="icon">🏦</span><h3>Financial Services</h3><p>Transforming finance through intelligent automation and innovative technology.</p><span class="arr">EXPLORE →</span></div>
         <div class="pg-card" onclick="goPage('industry-education')"><span class="icon">🎓</span><h3>Education</h3><p>Empowering learning with AI-driven platforms and adaptive experiences.</p><span class="arr">EXPLORE →</span></div>
         <div class="pg-card" onclick="goPage('industry-healthcare')"><span class="icon">🏥</span><h3>Healthcare</h3><p>Advancing patient care with intelligent clinical and operational systems.</p><span class="arr">EXPLORE →</span></div>
-        <div class="pg-card" onclick="goPage('industry-ecommerce')"><span class="icon">🛒</span><h3>E-Commerce</h3><p>AI-driven personalisation, dynamic pricing, and intelligent fulfilment at scale.</p><span class="arr">EXPLORE →</span></div>
+        <div class="pg-card" onclick="goPage('industry-ecommerce')"><span class="icon">🛒</span><h3>E-Commerce</h3><p>AI personalisation, inventory &amp; order management, and intelligent fulfilment at scale.</p><span class="arr">EXPLORE →</span></div>
         <div class="pg-card" onclick="goPage('industry-retail')"><span class="icon">🏪</span><h3>Retail</h3><p>Connecting physical retail with smart commerce intelligence and analytics.</p><span class="arr">EXPLORE →</span></div>
         <div class="pg-card" onclick="goPage('industry-manufacturing')"><span class="icon">🏭</span><h3>Manufacturing</h3><p>Optimising production and supply chains with predictive AI systems.</p><span class="arr">EXPLORE →</span></div>
       </div>
@@ -820,7 +832,7 @@ const PAGES = {
   'industry-ecommerce':{
     eyebrow:'E-Commerce',icon:'🛒',parent:'Industries',
     h1:'Powering <em>Online Growth</em> with AI-Driven Commerce',
-    desc:'ZYNeKT helps e-commerce businesses boost conversions, reduce cart abandonment, and build loyalty through AI personalisation, dynamic pricing, and intelligent fulfilment.',
+    desc:'ZYNeKT helps e-commerce businesses boost conversions, reduce cart abandonment, and build loyalty through AI personalisation, dynamic pricing, inventory and order management, and intelligent fulfilment.',
     stats:[['42%','Conversion Rate Lift'],['38%','Cart Abandonment Drop'],['5×','Personalisation ROI'],['66%','Repeat Purchase Rate']],
     challenges:[
       ['🛒','Cart Abandonment','High drop-off rates at checkout driven by poor UX and irrelevant product discovery.'],
@@ -829,9 +841,11 @@ const PAGES = {
     ],
     solutions:[
       ['🤖','AI Recommendation Engine','Real-time product recommendations that increase basket size and time on site.','42% conversion lift','electric'],
+      ['📦','Inventory Management','AI-powered demand forecasting, stock optimisation and automated replenishment across warehouses and channels.','97% in-stock rate','teal'],
+      ['🧾','Order Management','Unified order orchestration — capture, routing, split shipments, returns and refunds across every sales channel.','40% faster order cycle','electric'],
       ['💰','Dynamic Pricing','ML-driven pricing models that optimise margin and competitiveness in real time.','18% margin improvement','teal'],
       ['📊','Customer Analytics','360° view of buyer behaviour enabling hyper-targeted campaigns and retention flows.','66% repeat purchase','electric'],
-      ['🚚','Smart Fulfilment','Inventory prediction and last-mile routing that cut delivery costs and delays.','38% cost reduction','teal'],
+      ['🚚','Smart Fulfilment','Last-mile routing and delivery intelligence that cut logistics costs and delays.','38% cost reduction','teal'],
       ['💬','Conversational Commerce','AI chat and voice assistants that guide buyers from discovery to checkout.','31% support cost drop','electric'],
       ['🔍','Search & Discovery','Semantic search and visual AI that surface the right product instantly.','27% search conversion','teal'],
     ],
@@ -1121,6 +1135,8 @@ let overlayActive = true;
 })();
 
 // ═══════════ VP ROTATOR ═══════════
+const VP_PAGE_KEYS = ['industry-financial','industry-healthcare','industry-education','industry-ecommerce','industry-retail','industry-manufacturing'];
+const VP_NAMES = ['FinTech','HealthTech','EdTech','E-Commerce','Retail','Manufacturing'];
 (function(){
   const INTERVAL = 3500, TOTAL = 6;
   const METRICS = [
@@ -1154,6 +1170,11 @@ let overlayActive = true;
     if(nd) nd.classList.add('active');
     if(ng) ng.classList.add('lit');
     render(cur);
+    const ex = document.getElementById('vpExplore');
+    if(ex){
+      ex.innerHTML = 'Explore ' + VP_NAMES[cur] + ' <span class="vp-arr">\u2192</span>';
+      ex.setAttribute('onclick', "goPage('" + VP_PAGE_KEYS[cur] + "')");
+    }
   };
 
   function next(){ window.vpGoTo((cur+1)%TOTAL); }
@@ -1221,6 +1242,18 @@ function sendContact(){
   const body = encodeURIComponent('Name: '+fn+' '+ln+'\nEmail: '+em+'\nCompany: '+co+'\nService: '+sv+'\nProject: '+de+'\nTimeline: '+tl);
   window.open('mailto:hello@zynekt.com?subject='+encodeURIComponent('Website Enquiry — '+fn)+'&body='+body, '_blank');
 }
+// ═══════════ DROPDOWN CLICK TOGGLE ═══════════
+function toggleDrop(btn){
+  const dd = btn.parentElement;
+  const wasOpen = dd.classList.contains('open');
+  document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('open'));
+  if(!wasOpen) dd.classList.add('open');
+}
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.dropdown')){
+    document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('open'));
+  }
+});
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
 </script>
 </body>
